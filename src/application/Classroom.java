@@ -1,38 +1,32 @@
-class Classroom {
-    private final String name;
-    private final List<Student> students = new ArrayList<>();
-    private final List<Assignment> assignments = new ArrayList<>();
-    private final List<Submission> submissions = new ArrayList<>(); 
-    public Classroom(String name) {
-        this.name = name;
-    }
+import java.util.*;
 
-    public String getName() { return name; }
+public class Classroom {
+    private final String name;
+    private final Map<String, Student> students = new HashMap<>();
+    private final List<Assignment> assignments = new ArrayList<>();
+
+    public Classroom(String name) { this.name = name; }
 
     public boolean addStudent(Student s) {
-        for (Student existing : students) {
-            if (existing.getId().equals(s.getId())) return false; 
-        }
-        students.add(s);
+        if (students.containsKey(s.getId())) return false;
+        students.put(s.getId(), s);
         return true;
     }
 
     public List<Student> getStudents() {
-        return Collections.unmodifiableList(students);
+        return new ArrayList<>(students.values());
     }
 
     public int getStudentCount() { return students.size(); }
-
-    public void scheduleAssignment(Assignment a) {
-        assignments.add(a);
-    }
-
     public int getAssignmentCount() { return assignments.size(); }
 
-    public boolean submitAssignment(String studentId, Submission sub) {
-        boolean exists = students.stream().anyMatch(s -> s.getId().equals(studentId));
-        if (!exists) return false;
-        submissions.add(sub);
+    public void scheduleAssignment(Assignment a) { assignments.add(a); }
+
+    public boolean submitAssignment(String studentId, Submission submission) {
+        Student s = students.get(studentId);
+        if (s == null) return false;
+        if (assignments.isEmpty()) return false;
+        s.addSubmission(submission);
         return true;
     }
 }
